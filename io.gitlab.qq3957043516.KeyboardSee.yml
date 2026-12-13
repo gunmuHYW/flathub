@@ -1,0 +1,46 @@
+# Flathub submission manifest for KeyboardSee.
+#
+# The host relay is compiled from this repository (tools/wayland-relay.c) and
+# is started with flatpak-spawn --host. It exists because niri/KWin hide
+# zwlr_layer_shell_v1 from sandboxed Wayland clients. The app never runs
+# arbitrary user commands on the host.
+#
+# Input capture only needs /dev/input, so --device=input is used instead of
+# the much broader --device=all.
+app-id: io.gitlab.qq3957043516.KeyboardSee
+runtime: org.kde.Platform
+runtime-version: "6.11"
+sdk: org.kde.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: keyboardsee
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --require-version=1.16.0
+  - --socket=pulseaudio
+  - --device=input
+  - --talk-name=org.freedesktop.Flatpak
+  - --talk-name=org.kde.StatusNotifierWatcher
+  - --filesystem=~/.config/kxkbrc:ro
+  - --filesystem=~/.config/kdeglobals:ro
+  - --filesystem=~/.config/niri:ro
+  - --filesystem=~/.local/share/keyboardsee:create
+  - --filesystem=xdg-run/pipewire-0
+  - --filesystem=~/.local/share/sounds:ro
+  - --filesystem=~/.local/share/fonts:ro
+modules:
+  - name: keyboardsee
+    buildsystem: cmake-ninja
+    build-options:
+      append-path: /usr/lib/sdk/rust-stable/bin
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DKEYBOARDSEE_RUSTC=/usr/lib/sdk/rust-stable/bin/rustc
+      - -DKEYBOARDSEE_BUILD_RELAY=ON
+    sources:
+      - type: git
+        url: https://gitlab.com/qq3957043516/keyboardsee.git
+        tag: v1.0.1
+        commit: 90c76e29d57f25ac9ab22804156e16bb13a693de
